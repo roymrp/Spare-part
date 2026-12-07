@@ -217,3 +217,124 @@
             }
 
             if (!inventory[kode]) {
+                inventory[kode] = { nama: nama, stok: 0, selisih: 0 };
+} else {
+inventory[kode].nama = nama;
+}
+if (proses === 'IN') {
+inventory[kode].stok += qty;
+} else if (proses === 'OUT') {
+if (inventory[kode].stok < qty) {
+alert("Peringatan: Stok tidak mencukupi!");
+return;
+}
+inventory[kode].stok -= qty;
+} else if (proses === 'STOCKTAKE') {
+inventory[kode].selisih = qty - inventory[kode].stok;
+inventory[kode].stok = qty;
+}
+alert(Berhasil mencatat ${proses} untuk ${nama});
+document.getElementById('barcodeInput').value = '';
+document.getElementById('namaInput').value = '';
+document.getElementById('qtyInput').value = 1;
+renderTabel();
+}
+async function toggleCamera() {
+const btn = document.getElementById('btnToggleCam');
+const videoBox = document.getElementById('videoContainer');
+const video = document.getElementById('videoPreview');
+const statusText = document.getElementById('camStatus');
+if (!isCameraOn) {
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+statusText.innerHTML = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Foto Barcode di sebelah kanan.";
+return;
+}
+try {
+statusText.innerText = "Meminta izin kamera...";
+// Coba kamera belakang dulu, jika tidak ada (misal di laptop) otomatis pakai kamera depan
+try {
+videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+} catch (e) {
+videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+}
+video.srcObject = videoStream;
+videoBox.style.display = "block";
+isCameraOn = true;
+btn.innerText = "Tutup Kamera";
+btn.classList.replace("btn-primary", "btn-danger");
+// Cek fitur BarcodeDetector bawaan Chrome/Edge/Android
+if ('BarcodeDetector' in window) {
+const barcodeDetector = new BarcodeDetector();
+statusText.innerText = "Kamera aktif! Arahkan garis merah ke barcode...";
+scanInterval = setInterval(async () => {
+try {
+const barcodes = await barcodeDetector.detect(video);
+if (barcodes.length > 0) {
+const code = barcodes[0].rawValue;
+document.getElementById('barcodeInput').value = code;
+cekBarang();
+statusText.innerHTML = <strong style="color:#16a34a;">✅ Terbaca: ${code}</strong>;
+}
+} catch (err) {}
+}, 500);
+} else {
+statusText.innerHTML = "Kamera tampil, namun browser ini (Safari/Firefox lama) tidak punya pembaca barcode otomatis. Gunakan Google Chrome atau tombol Foto Barcode.";
+}
+} catch (err) {
+statusText.innerHTML = <span style='color:red;'>Gagal akses kamera (${err.name}: ${err.message}). Pastikan izin kamera diizinkan di pengaturan browser.</span>;
+}
+} else {
+matikanKamera();
+}
+}
+function matikanKamera() {
+const btn = document.getElementById('btnToggleCam');
+const videoBox = document.getElementById('videoContainer');
+const statusText = document.getElementById('camStatus');
+if (scanInterval) clearInterval(scanInterval);
+if (videoStream) {
+videoStream.getTracks().forEach(track => track.stop());
+}
+videoBox.style.display = "none";
+isCameraOn = false;
+btn.innerText = "Buka Kamera";
+btn.classList.replace("btn-danger", "btn-primary");
+statusText.innerText = "Kamera dimatikan.";
+}
+// Fitur Cadangan: Scan langsung dari aplikasi kamera HP
+async function scanDariFoto(event) {
+const file = event.target.files[0];
+const statusText = document.getElementById('camStatus');
+if (!file) return;
+if ('BarcodeDetector' in window) {
+try {
+const imgBitmap = await createImageBitmap(file);
+const barcodeDetector = new BarcodeDetector();
+const barcodes = await barcodeDetector.detect(imgBitmap);
+if (barcodes.length > 0) {
+document.getElementById('barcodeInput').value = barcodes[0].rawValue;
+cekBarang();
+statusText.innerHTML = <strong style="color:#16a34a;">✅ Terbaca dari foto: ${barcodes[0].rawValue}</strong>;
+} else {
+statusText.innerHTML = "Barcode tidak terdeteksi di foto. Coba foto lebih dekat dan jelas.";
+}
+} catch (err) {
+statusText.innerHTML = <span style='color:red;'>Gagal membaca foto: ${err.message}</span>;
+}
+} else {
+statusText.innerHTML = "Gunakan browser Google Chrome di HP Android agar fitur baca barcode otomatis berfungsi.";
+}
+}
+function exportCSV() {
+let csv = "Kode Barcode,Nama Sparepart,Stok Akhir,Selisih Stocktake\n";
+for (let kode in inventory) {
+csv += "${kode}","${inventory[kode].nama}",${inventory[kode].stok},${inventory[kode].selisih}\n;
+}
+const blob = new Blob([csv], { type: 'text/csv' });
+const url = window.URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.setAttribute('href', url);
+a.setAttribute('download', Laporan_Stok_${new Date().toISOString().slice(0,10)}.csv);
+a.click();
+}
+renderTabel();
