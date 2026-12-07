@@ -1,340 +1,228 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sparepart Inventory & Stocktake</title>
-    <style>
-        :root {
-            --primary: #1d4ed8;
-            --primary-hover: #1e40af;
-            --danger: #dc2626;
-            --success: #16a34a;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #cbd5e1;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding-bottom: 40px; }
-        
-        .navbar {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
-            color: white;
-            padding: 16px 20px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .navbar h1 { font-size: 1.1rem; font-weight: 700; }
-        .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
-
-        .container { max-width: 500px; margin: 16px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
-        .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
-        .card-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
-
-        .btn { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-outline { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-success { background: var(--success); color: white; padding: 6px 12px; font-size: 0.78rem; border-radius: 20px; }
-        .btn-sm { padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; }
-        .btn-full { width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 8px; }
-
-        .video-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: #0f172a; display: none; }
-        video { width: 100%; display: block; max-height: 280px; object-fit: cover; }
-        .scan-line {
-            position: absolute; top: 50%; left: 10%; right: 10%; height: 2px;
-            background: #ef4444; box-shadow: 0 0 8px #ef4444;
-        }
-        .status-text { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.4; }
-
-        .form-group { margin-bottom: 12px; }
-        label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-        input, select {
-            width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
-            border-radius: 10px; font-size: 0.9rem; background: #f8fafc; color: var(--text);
-        }
-        input:focus, select:focus { outline: none; border-color: var(--primary); background: white; }
-        .row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
-
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        th { background: #f8fafc; color: var(--muted); text-align: left; padding: 10px 8px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
-        td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
-        .text-center { text-align: center; }
-        .code-pill { background: #eff6ff; color: var(--primary); font-family: monospace; font-weight: 700; padding: 3px 7px; border-radius: 6px; font-size: 0.8rem; }
-        .selisih-red { color: var(--danger); font-weight: 700; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sparepart Inventory</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+  body{background:#f1f5f9;color:#1e293b;padding-bottom:30px}
+  .nav{background:#1d4ed8;color:#fff;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .wrap{max-width:480px;margin:14px auto;padding:0 12px;display:flex;flex-direction:column;gap:14px}
+  .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}
+  .btn{border:none;border-radius:20px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}
+  .btn-blue{background:#1d4ed8;color:#fff}
+  .btn-red{background:#dc2626;color:#fff}
+  .btn-soft{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+  .btn-green{background:#16a34a;color:#fff}
+  .btn-full{width:100%;border-radius:10px;padding:12px;font-size:15px;margin-top:6px}
+  #vidBox{display:none;position:relative;border-radius:10px;overflow:hidden;background:#000;margin-bottom:8px}
+  video{width:100%;display:block;max-height:260px;object-fit:cover}
+  .line{position:absolute;top:50%;left:10%;right:10%;height:2px;background:#ef4444}
+  .msg{font-size:12px;color:#64748b;text-align:center}
+  label{display:block;font-size:12px;font-weight:600;color:#64748b;margin:8px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#f8fafc}
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
+  .tc{text-align:center}
+</style>
 </head>
 <body>
 
-    <div class="navbar">
-        <h1>📦 Sparepart Inventory</h1>
-        <span class="badge">Offline-Ready</span>
+<div class="nav">
+  <span>📦 Sparepart Inventory</span>
+  <span id="jsStatus" style="font-size:11px;background:#ef4444;padding:3px 8px;border-radius:12px">JS Error</span>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <b>📷 Scanner Barcode</b>
+      <div>
+        <button id="btnCam" type="button" class="btn btn-blue">Buka Kamera</button>
+        <label for="fCam" class="btn btn-soft" style="display:inline-block;margin:0">📸 Foto</label>
+        <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+      </div>
     </div>
+    <div id="vidBox"><video id="vid" playsinline autoplay muted></video><div class="line"></div></div>
+    <div id="status" class="msg">Siap memindai.</div>
+  </div>
 
-    <div class="container">
-        
-        <!-- Scanner Kamera -->
-        <div class="card">
-            <div class="card-header">
-                <span class="card-title">📷 Scanner Barcode</span>
-                <div style="display:flex; gap:6px;">
-                    <button id="btnToggleCam" type="button" onclick="toggleCamera()" class="btn btn-primary btn-sm">
-                        Buka Kamera
-                    </button>
-                    <label for="fileScan" class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
-                        📸 Foto Barcode
-                    </label>
-                    <input type="file" id="fileScan" accept="image/*" capture="environment" style="display:none;" onchange="scanDariFoto(event)">
-                </div>
-            </div>
-
-            <div id="videoContainer" class="video-box">
-                <video id="videoPreview" playsinline autoplay muted></video>
-                <div class="scan-line"></div>
-            </div>
-
-            <div id="camStatus" class="status-text">
-                Klik <b>Buka Kamera</b> untuk scan langsung, atau <b>Foto Barcode</b> untuk memotret barcode.
-            </div>
-        </div>
-
-        <!-- Form Transaksi -->
-        <div class="card">
-            <div class="card-header">
-                <span class="card-title">📝 Input Transaksi</span>
-            </div>
-            
-            <div class="form-group">
-                <label>Kode Barcode</label>
-                <input type="text" id="barcodeInput" placeholder="Hasil scan / ketik kode..." oninput="cekBarang()">
-            </div>
-
-            <div class="form-group">
-                <label>Nama Sparepart</label>
-                <input type="text" id="namaInput" placeholder="Otomatis terisi jika terdaftar...">
-            </div>
-
-            <div class="row">
-                <div class="form-group">
-                    <label>Jenis Proses</label>
-                    <select id="jenisProses">
-                        <option value="IN">🟢 Sparepart IN (Masuk)</option>
-                        <option value="OUT">🔴 Sparepart OUT (Keluar)</option>
-                        <option value="STOCKTAKE">🔵 Stocktake (Opname)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Jumlah (Qty)</label>
-                    <input type="number" id="qtyInput" value="1" min="0">
-                </div>
-            </div>
-
-            <button type="button" onclick="simpanTransaksi()" class="btn btn-primary btn-full">
-                Simpan Transaksi
-            </button>
-        </div>
-
-        <!-- Tabel Stok -->
-        <div class="card">
-            <div class="card-header">
-                <span class="card-title">📊 Data Stok Terkini</span>
-                <button type="button" onclick="exportCSV()" class="btn btn-success">Export CSV</button>
-            </div>
-            
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Kode</th>
-                            <th>Nama Part</th>
-                            <th class="text-center">Stok</th>
-                            <th class="text-center">Selisih</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelStok"></tbody>
-                </table>
-            </div>
-        </div>
-
+  <div class="card">
+    <b>📝 Input Transaksi</b>
+    <label>Kode Barcode</label>
+    <input type="text" id="kode" placeholder="Hasil scan / ketik kode...">
+    <label>Nama Sparepart</label>
+    <input type="text" id="nama" placeholder="Nama barang...">
+    <div class="grid">
+      <div>
+        <label>Jenis Proses</label>
+        <select id="proses">
+          <option value="IN">🟢 Sparepart IN</option>
+          <option value="OUT">🔴 Sparepart OUT</option>
+          <option value="STOCKTAKE">🔵 Stocktake</option>
+        </select>
+      </div>
+      <div>
+        <label>Jumlah (Qty)</label>
+        <input type="number" id="qty" value="1" min="0">
+      </div>
     </div>
+    <button id="btnSimpan" type="button" class="btn btn-blue btn-full">Simpan Transaksi</button>
+  </div>
 
-    <script>
-        let videoStream = null;
-        let scanInterval = null;
-        let isCameraOn = false;
+  <div class="card">
+    <div class="head">
+      <b>📊 Data Stok Terkini</b>
+      <button id="btnCsv" type="button" class="btn btn-green">Export CSV</button>
+    </div>
+    <table>
+      <thead><tr><th>Kode</th><th>Nama Part</th><th class="tc">Stok</th><th class="tc">Selisih</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
 
-        let inventory = JSON.parse(localStorage.getItem('sparepart_db')) || {
-            "BRG001": { nama: "Bearing 6205 ZZ", stok: 15, selisih: 0 },
-            "BRG002": { nama: "V-Belt A-42", stok: 8, selisih: 0 }
-        };
+<script>
+// Tandai bahwa JavaScript berhasil dimuat utuh
+document.getElementById('jsStatus').innerText = 'Sistem Aktif';
+document.getElementById('jsStatus').style.background = '#16a34a';
 
-        function renderTabel() {
-            const tbody = document.getElementById('tabelStok');
-            tbody.innerHTML = '';
-            for (let kode in inventory) {
-                let item = inventory[kode];
-                let selisihText = item.selisih === 0 ? '-' : (item.selisih > 0 ? `+${item.selisih}` : item.selisih);
-                let selisihClass = item.selisih !== 0 ? 'selisih-red' : '';
-                
-                tbody.innerHTML += `
-                    <tr>
-                        <td><span class="code-pill">${kode}</span></td>
-                        <td>${item.nama}</td>
-                        <td class="text-center"><strong>${item.stok}</strong></td>
-                        <td class="text-center ${selisihClass}">${selisihText}</td>
-                    </tr>
-                `;
+let stream = null, timer = null, camOn = false;
+let db = JSON.parse(localStorage.getItem('sp_db')) || {
+  "BRG001": { nama: "Bearing 6205 ZZ", stok: 15, selisih: 0 },
+  "BRG002": { nama: "V-Belt A-42", stok: 8, selisih: 0 }
+};
+
+function render() {
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = '';
+  for (let k in db) {
+    let s = db[k].selisih;
+    let sTxt = s === 0 ? '-' : (s > 0 ? '+'+s : s);
+    tb.innerHTML += `<tr><td><b>${k}</b></td><td>${db[k].nama}</td><td class="tc"><b>${db[k].stok}</b></td><td class="tc" style="color:${s!==0?'#dc2626':'#64748b'}">${sTxt}</td></tr>`;
+  }
+  localStorage.setItem('sp_db', JSON.stringify(db));
+}
+
+document.getElementById('kode').addEventListener('input', function() {
+  let k = this.value.trim();
+  if (db[k]) document.getElementById('nama').value = db[k].nama;
+});
+
+document.getElementById('btnSimpan').addEventListener('click', function() {
+  let k = document.getElementById('kode').value.trim();
+  let n = document.getElementById('nama').value.trim();
+  let p = document.getElementById('proses').value;
+  let q = parseInt(document.getElementById('qty').value);
+  if (!k || !n || isNaN(q)) return alert("Lengkapi semua kolom!");
+  if (!db[k]) db[k] = { nama: n, stok: 0, selisih: 0 };
+  else db[k].nama = n;
+
+  if (p === 'IN') db[k].stok += q;
+  else if (p === 'OUT') {
+    if (db[k].stok < q) return alert("Stok tidak cukup!");
+    db[k].stok -= q;
+  } else if (p === 'STOCKTAKE') {
+    db[k].selisih = q - db[k].stok;
+    db[k].stok = q;
+  }
+  alert("Tersimpan!");
+  document.getElementById('kode').value = '';
+  document.getElementById('nama').value = '';
+  document.getElementById('qty').value = 1;
+  render();
+});
+
+document.getElementById('btnCam').addEventListener('click', async function() {
+  const st = document.getElementById('status');
+  const box = document.getElementById('vidBox');
+  const vid = document.getElementById('vid');
+
+  if (!camOn) {
+    st.innerText = "Membuka kamera...";
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Browser memblokir akses kamera (pastikan buka lewat Chrome/HTTPS).");
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      } catch (e) {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+      vid.srcObject = stream;
+      await vid.play();
+      box.style.display = "block";
+      camOn = true;
+      this.innerText = "Tutup Kamera";
+      this.className = "btn btn-red";
+
+      if ('BarcodeDetector' in window) {
+        const det = new BarcodeDetector();
+        st.innerText = "Arahkan garis merah ke barcode...";
+        timer = setInterval(async () => {
+          try {
+            const res = await det.detect(vid);
+            if (res.length > 0) {
+              document.getElementById('kode').value = res[0].rawValue;
+              if (db[res[0].rawValue]) document.getElementById('nama').value = db[res[0].rawValue].nama;
+              st.innerHTML = `<b style="color:#16a34a">Terbaca: ${res[0].rawValue}</b>`;
             }
-            localStorage.setItem('sparepart_db', JSON.stringify(inventory));
-        }
+          } catch (e) {}
+        }, 500);
+      } else {
+        st.innerHTML = "<span style='color:#d97706'>Kamera aktif, tapi browser tidak dukung auto-scan. Gunakan tombol <b>📸 Foto</b>.</span>";
+      }
+    } catch (err) {
+      st.innerHTML = `<span style="color:#dc2626">Gagal: ${err.message}</span>`;
+    }
+  } else {
+    clearInterval(timer);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    box.style.display = "none";
+    camOn = false;
+    this.innerText = "Buka Kamera";
+    this.className = "btn btn-blue";
+    st.innerText = "Kamera dimatikan.";
+  }
+});
 
-        function cekBarang() {
-            const kode = document.getElementById('barcodeInput').value.trim();
-            if (inventory[kode]) {
-                document.getElementById('namaInput').value = inventory[kode].nama;
-            }
-        }
+document.getElementById('fCam').addEventListener('change', async function(e) {
+  const file = e.target.files[0];
+  const st = document.getElementById('status');
+  if (!file) return;
+  if ('BarcodeDetector' in window) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const det = new BarcodeDetector();
+      const res = await det.detect(bmp);
+      if (res.length > 0) {
+        document.getElementById('kode').value = res[0].rawValue;
+        if (db[res[0].rawValue]) document.getElementById('nama').value = db[res[0].rawValue].nama;
+        st.innerHTML = `<b style="color:#16a34a">Terbaca: ${res[0].rawValue}</b>`;
+      } else {
+        st.innerHTML = "<span style='color:#dc2626'>Barcode tidak terbaca. Coba foto lebih jelas.</span>";
+      }
+    } catch (err) {
+      st.innerHTML = `<span style='color:#dc2626'>Error: ${err.message}</span>`;
+    }
+  } else {
+    st.innerHTML = "<span style='color:#dc2626'>Gunakan Google Chrome terbaru di Android.</span>";
+  }
+});
 
-        function simpanTransaksi() {
-            const kode = document.getElementById('barcodeInput').value.trim();
-            const nama = document.getElementById('namaInput').value.trim();
-            const proses = document.getElementById('jenisProses').value;
-            const qty = parseInt(document.getElementById('qtyInput').value);
+document.getElementById('btnCsv').addEventListener('click', function() {
+  let csv = "Kode,Nama,Stok,Selisih\n";
+  for (let k in db) csv += `"${k}","${db[k].nama}",${db[k].stok},${db[k].selisih}\n`;
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = "stok_sparepart.csv";
+  a.click();
+});
 
-            if (!kode || !nama || isNaN(qty)) {
-                alert("Mohon lengkapi Kode Barcode, Nama Sparepart, dan Jumlah!");
-                return;
-            }
-
-            if (!inventory[kode]) {
-                inventory[kode] = { nama: nama, stok: 0, selisih: 0 };
-} else {
-inventory[kode].nama = nama;
-}
-if (proses === 'IN') {
-inventory[kode].stok += qty;
-} else if (proses === 'OUT') {
-if (inventory[kode].stok < qty) {
-alert("Peringatan: Stok tidak mencukupi!");
-return;
-}
-inventory[kode].stok -= qty;
-} else if (proses === 'STOCKTAKE') {
-inventory[kode].selisih = qty - inventory[kode].stok;
-inventory[kode].stok = qty;
-}
-alert(Berhasil mencatat ${proses} untuk ${nama});
-document.getElementById('barcodeInput').value = '';
-document.getElementById('namaInput').value = '';
-document.getElementById('qtyInput').value = 1;
-renderTabel();
-}
-async function toggleCamera() {
-const btn = document.getElementById('btnToggleCam');
-const videoBox = document.getElementById('videoContainer');
-const video = document.getElementById('videoPreview');
-const statusText = document.getElementById('camStatus');
-if (!isCameraOn) {
-if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-statusText.innerHTML = "Browser tidak mendukung akses kamera langsung. Gunakan tombol Foto Barcode di sebelah kanan.";
-return;
-}
-try {
-statusText.innerText = "Meminta izin kamera...";
-// Coba kamera belakang dulu, jika tidak ada (misal di laptop) otomatis pakai kamera depan
-try {
-videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-} catch (e) {
-videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
-}
-video.srcObject = videoStream;
-videoBox.style.display = "block";
-isCameraOn = true;
-btn.innerText = "Tutup Kamera";
-btn.classList.replace("btn-primary", "btn-danger");
-// Cek fitur BarcodeDetector bawaan Chrome/Edge/Android
-if ('BarcodeDetector' in window) {
-const barcodeDetector = new BarcodeDetector();
-statusText.innerText = "Kamera aktif! Arahkan garis merah ke barcode...";
-scanInterval = setInterval(async () => {
-try {
-const barcodes = await barcodeDetector.detect(video);
-if (barcodes.length > 0) {
-const code = barcodes[0].rawValue;
-document.getElementById('barcodeInput').value = code;
-cekBarang();
-statusText.innerHTML = <strong style="color:#16a34a;">✅ Terbaca: ${code}</strong>;
-}
-} catch (err) {}
-}, 500);
-} else {
-statusText.innerHTML = "Kamera tampil, namun browser ini (Safari/Firefox lama) tidak punya pembaca barcode otomatis. Gunakan Google Chrome atau tombol Foto Barcode.";
-}
-} catch (err) {
-statusText.innerHTML = <span style='color:red;'>Gagal akses kamera (${err.name}: ${err.message}). Pastikan izin kamera diizinkan di pengaturan browser.</span>;
-}
-} else {
-matikanKamera();
-}
-}
-function matikanKamera() {
-const btn = document.getElementById('btnToggleCam');
-const videoBox = document.getElementById('videoContainer');
-const statusText = document.getElementById('camStatus');
-if (scanInterval) clearInterval(scanInterval);
-if (videoStream) {
-videoStream.getTracks().forEach(track => track.stop());
-}
-videoBox.style.display = "none";
-isCameraOn = false;
-btn.innerText = "Buka Kamera";
-btn.classList.replace("btn-danger", "btn-primary");
-statusText.innerText = "Kamera dimatikan.";
-}
-// Fitur Cadangan: Scan langsung dari aplikasi kamera HP
-async function scanDariFoto(event) {
-const file = event.target.files[0];
-const statusText = document.getElementById('camStatus');
-if (!file) return;
-if ('BarcodeDetector' in window) {
-try {
-const imgBitmap = await createImageBitmap(file);
-const barcodeDetector = new BarcodeDetector();
-const barcodes = await barcodeDetector.detect(imgBitmap);
-if (barcodes.length > 0) {
-document.getElementById('barcodeInput').value = barcodes[0].rawValue;
-cekBarang();
-statusText.innerHTML = <strong style="color:#16a34a;">✅ Terbaca dari foto: ${barcodes[0].rawValue}</strong>;
-} else {
-statusText.innerHTML = "Barcode tidak terdeteksi di foto. Coba foto lebih dekat dan jelas.";
-}
-} catch (err) {
-statusText.innerHTML = <span style='color:red;'>Gagal membaca foto: ${err.message}</span>;
-}
-} else {
-statusText.innerHTML = "Gunakan browser Google Chrome di HP Android agar fitur baca barcode otomatis berfungsi.";
-}
-}
-function exportCSV() {
-let csv = "Kode Barcode,Nama Sparepart,Stok Akhir,Selisih Stocktake\n";
-for (let kode in inventory) {
-csv += "${kode}","${inventory[kode].nama}",${inventory[kode].stok},${inventory[kode].selisih}\n;
-}
-const blob = new Blob([csv], { type: 'text/csv' });
-const url = window.URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.setAttribute('href', url);
-a.setAttribute('download', Laporan_Stok_${new Date().toISOString().slice(0,10)}.csv);
-a.click();
-}
-renderTabel();
+render();
+</script>
+</body>
+</html>
