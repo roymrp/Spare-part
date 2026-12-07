@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stok Sparepart Universal</title>
-<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net" onerror="var s=document.createElement('script');s.src='https://unpkg.com;"></script>
 <style>
   *{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0}
   body{background:#f1f5f9;color:#1e293b;padding-bottom:30px}
@@ -28,7 +28,7 @@
 </head>
 <body>
 
-<div class="nav"><span>📦 Stok Sparepart</span><span id="badge" style="font-size:12px">Siap</span></div>
+<div class="nav"><span>📦 Stok Sparepart</span><span id="badge" style="font-size:12px">Universal</span></div>
 
 <div class="box">
   <div class="card">
@@ -111,7 +111,7 @@ document.getElementById('btnCam').onclick = async function(){
         vid.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
         const det = new BarcodeDetector();
         timer = setInterval(async()=>{ const r = await det.detect(vid); if(r.length) onScan(r[0].rawValue); }, 400);
-      } else throw new Error("Scanner tidak didukung browser ini.");
+      } else throw new Error("Gagal memuat library ZXing. Cek koneksi internet lalu refresh.");
       info.innerText = "Arahkan garis merah ke barcode...";
     }catch(e){ info.innerHTML = `<span style="color:#dc2626">${e.message}</span>`; stopCam(); }
   } else stopCam();
