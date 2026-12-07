@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Stok Sparepart Barcode</title>
+    <script src="https://tailwindcss.com"></script>
+    <script src="https://unpkg.com" type="text/javascript"></script>
+</head>
+<body class="bg-gray-100 font-sans pb-10">
+
+    <!-- Header -->
+    <div class="bg-blue-700 text-white p-4 shadow-md sticky top-0 z-10">
+        <h1 class="text-lg font-bold text-center">📦 Inventory & Stocktake Sparepart</h1>
+    </div>
+
+    <div class="max-w-md mx-auto p-4 space-y-4">
+        
+        <!-- Area Kamera Scanner -->
+        <div class="bg-white p-4 rounded-xl shadow">
+            <div class="flex justify-between items-center mb-2">
+                <h2 class="font-semibold text-gray-700">📷 Scan Barcode Sparepart</h2>
+                <button id="btnToggleCam" onclick="toggleCamera()" class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-semibold">
+                    Buka Kamera
+                </button>
+            </div>
+            <div id="reader" class="w-full overflow-hidden rounded-lg bg-black"></div>
+            <p class="text-xs text-gray-500 mt-2 text-center">Arahkan kamera ke barcode atau ketik manual di bawah.</p>
+        </div>
+
+        <!-- Form Transaksi -->
+        <div class="bg-white p-4 rounded-xl shadow space-y-3">
+            <div>
+                <label class="block text-xs font-semibold text-gray-600">Kode Barcode</label>
+                <input type="text" id="barcodeInput" placeholder="Hasil scan / ketik kode..." class="w-full border p-2 rounded-lg mt-1 font-mono bg-gray-50" oninput="cekBarang()">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-600">Nama Sparepart</label>
+                <input type="text" id="namaInput" placeholder="Otomatis terisi jika terdaftar..." class="w-full border p-2 rounded-lg mt-1">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600">Jenis Proses</label>
+                    <select id="jenisProses" class="w-full border p-2 rounded-lg mt-1 bg-white font-semibold">
+                        <option value="IN">🟢 Sparepart IN (Masuk)</option>
+                        <option value="OUT">🔴 Sparepart OUT (Keluar)</option>
+                        <option value="STOCKTAKE">🔵 Stocktake (Opname)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600">Jumlah (Qty)</label>
+                    <input type="number" id="qtyInput" value="1" min="0" class="w-full border p-2 rounded-lg mt-1">
+                </div>
+            </div>
+
+            <button onclick="simpanTransaksi()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg shadow transition">
+                Simpan Data
+            </button>
+        </div>
+
+        <!-- Tabel Stok Saat Ini -->
+        <div class="bg-white p-4 rounded-xl shadow">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="font-semibold text-gray-700">📊 Data Stok Terkini</h2>
+                <button onclick="exportCSV()" class="text-xs bg-green-600 text-white px-2.5 py-1 rounded">Export Excel/CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b bg-gray-50 text-gray-600 text-xs">
+                            <th class="p-2">Kode</th>
+                            <th class="p-2">Nama Part</th>
+                            <th class="p-2 text-center">Stok</th>
+                            <th class="p-2 text-center">Selisih Opname</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelStok"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let html5QrCode;
+        let isCameraOn = false;
+        
+        // Load data dari penyimpanan browser
+        let inventory = JSON.parse(localStorage.getItem('sparepart_db')) || {
+            "BRG001": { nama: "Bearing 6205 ZZ", stok: 15, selisih: 0 },
+            "BRG002": { nama: "V-Belt A-42", stok: 8, selisih: 0 }
+        };
+
+        function renderTabel() {
+            const tbody = document.getElementById('tabelStok');
+            tbody.innerHTML = '';
+            for (let kode in inventory) {
+                let item = inventory[kode];
+                let selisihBadge = item.selisih === 0 ? '-' : (item.selisih > 0 ? `+${item.selisih}` : item.selisih);
+                tbody.innerHTML += `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-2 font-mono text-xs">${kode}</td>
+                        <td class="p-2">${item.nama}</td>
+                        <td class="p-2 text-center font-bold">${item.stok}</td>
+                        <td class="p-2 text-center text-xs ${item.selisih !== 0 ? 'text-red-600 font-bold' : 'text-gray-400'}">${selisihBadge}</td>
+                    </tr>
+                `;
+            }
+            localStorage.setItem('sparepart_db', JSON.stringify(inventory));
+        }
+
+        function cekBarang() {
+            const kode = document.getElementById('barcodeInput').value.trim();
+            if (inventory[kode]) {
+                document.getElementById('namaInput').value = inventory[kode].nama;
+            }
+        }
+
+        function simpanTransaksi() {
+            const kode = document.getElementById('barcodeInput').value.trim();
+            const nama = document.getElementById('namaInput').value.trim();
+            const proses = document.getElementById('jenisProses').value;
+            const qty = parseInt(document.getElementById('qtyInput').value);
+
+            if (!kode || !nama || isNaN(qty)) {
+                alert("Mohon lengkapi Kode, Nama Sparepart, dan Jumlah!");
+                return;
+            }
+
+            if (!inventory[kode]) {
+                inventory[kode] = { nama: nama, stok: 0, selisih: 0 };
+            } else {
+                inventory[kode].nama = nama;
+            }
+
+            if (proses === 'IN') {
+                inventory[kode].stok += qty;
+            } else if (proses === 'OUT') {
+                if (inventory[kode].stok < qty) {
+                    alert("Peringatan: Stok tidak mencukupi!");
+                    return;
+                }
+                inventory[kode].stok -= qty;
+            } else if (proses === 'STOCKTAKE') {
+                // Menghitung selisih fisik vs sistem, lalu update stok sesuai fisik
+                inventory[kode].selisih = qty - inventory[kode].stok;
+                inventory[kode].stok = qty;
+            }
+
+            alert(`Berhasil mencatat ${proses} untuk ${nama}`);
+            document.getElementById('barcodeInput').value = '';
+            document.getElementById('namaInput').value = '';
+            document.getElementById('qtyInput').value = 1;
+            renderTabel();
+        }
+
+        function toggleCamera() {
+            const btn = document.getElementById('btnToggleCam');
+            if (!isCameraOn) {
+                html5QrCode = new Html5Qrcode("reader");
+                html5QrCode.start(
+                    { facingMode: "environment" }, // Menggunakan kamera belakang HP
+                    { fps: 10, qrbox: { width: 250, height: 150 } },
+                    (decodedText) => {
+                        document.getElementById('barcodeInput').value = decodedText;
+                        cekBarang();
+                        // Bunyi beep sederhana saat berhasil scan
+                        new Audio('https://google.com').play().catch(()=>{});
+                    }
+                ).then(() => {
+                    isCameraOn = true;
+                    btn.innerText = "Tutup Kamera";
+                    btn.classList.replace("bg-blue-100", "bg-red-100");
+                    btn.classList.replace("text-blue-700", "text-red-700");
+                }).catch(err => {
+                    alert("Gagal membuka kamera. Pastikan izin kamera aktif & menggunakan HTTPS.");
+                });
+            } else {
+                html5QrCode.stop().then(() => {
+                    isCameraOn = false;
+                    btn.innerText = "Buka Kamera";
+                    btn.classList.replace("bg-red-100", "bg-blue-100");
+                    btn.classList.replace("text-red-700", "text-blue-700");
+                });
+            }
+        }
+
+        function exportCSV() {
+            let csv = "Kode Barcode,Nama Sparepart,Stok Akhir,Selisih Stocktake\n";
+            for (let kode in inventory) {
+                csv += `"${kode}","${inventory[kode].nama}",${inventory[kode].stok},${inventory[kode].selisih}\n`;
+            }
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `Laporan_Stok_${new Date().toISOString().slice(0,10)}.csv`);
+            a.click();
+        }
+
+        renderTabel();
+    </script>
+</body>
+</html>
