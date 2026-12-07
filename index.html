@@ -2,366 +2,217 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Smart Inventory & Stocktake</title>
-    <script src="https://unpkg.com" type="text/javascript"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory & Stocktake Sparepart</title>
+    <!-- Bootstrap 5 CSS untuk tampilan modern -->
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <!-- Library Scanner Barcode -->
+    <script src="https://unpkg.com"></script>
     <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #e2e8f0;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            padding-bottom: 40px;
-        }
-
-        /* Header Gradient */
-        .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-            color: white;
-            padding: 20px 16px 28px;
-            border-bottom-left-radius: 24px;
-            border-bottom-right-radius: 24px;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-
-        .header p {
-            font-size: 0.8rem;
-            opacity: 0.85;
-            margin-top: 4px;
-        }
-
-        .container {
-            max-width: 480px;
-            margin: -18px auto 0;
-            padding: 0 16px;
-        }
-
-        /* Summary Cards */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .stat-card {
-            background: var(--card);
-            padding: 14px;
-            border-radius: 16px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            color: var(--muted);
-            font-weight: 600;
-            margin-top: 2px;
-        }
-
-        /* Main Cards */
-        .card {
-            background: var(--card);
-            border-radius: 18px;
-            padding: 18px;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-
-        .card-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* Scanner Box */
-        #reader {
-            width: 100%;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #0f172a;
-            min-height: 40px;
-        }
-
-        .btn-cam {
-            background: #eff6ff;
-            color: var(--primary);
-            border: 1px solid #bfdbfe;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-cam.active {
-            background: #fef2f2;
-            color: var(--danger);
-            border-color: #fecaca;
-        }
-
-        /* Mode Selector Pills */
-        .mode-group {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .mode-btn {
-            padding: 10px 6px;
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            background: #f8fafc;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--muted);
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.2s;
-        }
-
-        .mode-btn.active-IN {
-            background: #ecfdf5;
-            border-color: var(--success);
-            color: #065f46;
-        }
-
-        .mode-btn.active-OUT {
-            background: #fef2f2;
-            border-color: var(--danger);
-            color: #991b1b;
-        }
-
-        .mode-btn.active-STOCKTAKE {
-            background: #eff6ff;
-            border-color: var(--primary);
-            color: #1e40af;
-        }
-
-        /* Inputs */
-        .form-group {
-            margin-bottom: 12px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--muted);
-            margin-bottom: 5px;
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 11px 12px;
-            border: 1.5px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.92rem;
-            color: var(--text);
-            background: #f8fafc;
-            transition: border 0.2s;
-        }
-
-        .input-field:focus {
-            outline: none;
-            border-color: var(--primary);
-            background: #ffffff;
-        }
-
-        .mono {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-weight: 600;
-        }
-
-        /* Submit Button */
-        .btn-submit {
-            width: 100%;
-            padding: 13px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
-            margin-top: 4px;
-        }
-
-        .btn-submit:active {
-            transform: scale(0.98);
-        }
-
-        /* Search & Export */
-        .search-bar {
-            width: 100%;
-            padding: 9px 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.85rem;
-            margin-bottom: 12px;
-            background: #f8fafc;
-        }
-
-        .btn-export {
-            background: var(--success);
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* Table */
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-
-        th {
-            text-align: left;
-            padding: 10px 8px;
-            background: #f8fafc;
-            color: var(--muted);
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            border-bottom: 1px solid var(--border);
-        }
-
-        td {
-            padding: 11px 8px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .badge-stok {
-            background: #e0e7ff;
-            color: #1e40af;
-            padding: 3px 8px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 0.8rem;
-        }
-
-        .badge-selisih {
-            padding: 3px 7px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 0.75rem;
-        }
-
-        .selisih-neg { background: #fee2e2; color: #b91c1c; }
-        .selisih-pos { background: #dcfce7; color: #15803d; }
-
-        /* Toast Notification */
-        #toast {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 30px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
-            z-index: 999;
-            white-space: nowrap;
-        }
+        body { background-color: #f4f6f9; }
+        .navbar-brand { font-weight: 700; letter-spacing: 0.5px; }
+        .card { border: none; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        #reader { border-radius: 10px; overflow: hidden; background: #1e293b; min-height: 50px; }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <h1>📦 Sparepart Inventory</h1>
-        <p>Sistem Keluar Masuk & Stocktake Barcode</p>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-primary sticky-top shadow-sm mb-3">
+        <div class="container" style="max-width: 540px;">
+            <span class="navbar-brand mb-0 h1">📦 Sparepart Inventory</span>
+            <span class="badge bg-light text-primary">Barcode System</span>
+        </div>
+    </nav>
+
+    <div class="container pb-5" style="max-width: 540px;">
+        
+        <!-- Card Scanner Kamera -->
+        <div class="card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0 text-dark">📷 Scanner Kamera</h6>
+                <button id="btnToggleCam" type="button" onclick="toggleCamera()" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">
+                    Buka Kamera
+                </button>
+            </div>
+            <div id="reader" class="w-100"></div>
+            <div id="camStatus" class="text-center text-muted small mt-2">
+                Klik "Buka Kamera" lalu arahkan ke barcode sparepart.
+            </div>
+        </div>
+
+        <!-- Card Form Input Transaksi -->
+        <div class="card p-3 mb-3">
+            <h6 class="fw-bold mb-3 text-dark">📝 Input Transaksi</h6>
+            
+            <div class="mb-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Kode Barcode</label>
+                <input type="text" id="barcodeInput" class="form-control font-monospace bg-light" placeholder="Hasil scan / ketik kode..." oninput="cekBarang()">
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Nama Sparepart</label>
+                <input type="text" id="namaInput" class="form-control" placeholder="Otomatis terisi jika terdaftar...">
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-7">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Jenis Proses</label>
+                    <select id="jenisProses" class="form-select fw-semibold">
+                        <option value="IN">🟢 Sparepart IN (Masuk)</option>
+                        <option value="OUT">🔴 Sparepart OUT (Keluar)</option>
+                        <option value="STOCKTAKE">🔵 Stocktake (Opname)</option>
+                    </select>
+                </div>
+                <div class="col-5">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Jumlah (Qty)</label>
+                    <input type="number" id="qtyInput" class="form-control" value="1" min="0">
+                </div>
+            </div>
+
+            <button type="button" onclick="simpanTransaksi()" class="btn btn-primary w-100 fw-bold py-2 rounded-3">
+                Simpan Transaksi
+            </button>
+        </div>
+
+        <!-- Card Tabel Data Stok -->
+        <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0 text-dark">📊 Data Stok Terkini</h6>
+                <button type="button" onclick="exportCSV()" class="btn btn-sm btn-success rounded-pill px-3">
+                    Export CSV
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+                    <thead class="table-light text-secondary">
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama Part</th>
+                            <th class="text-center">Stok</th>
+                            <th class="text-center">Selisih</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelStok"></tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
 
-    <div class="container">
-        
-        <!-- Kartu Ringkasan -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-value" id="totalJenis">0</div>
-                <div class="stat-label">Jenis Sparepart</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value" id="totalUnit">0</div>
-                <div class="stat-label">Total Unit Stok</div>
-            </div>
-        </div>
+    <script>
+        let html5QrCode = null;
+        let isCameraOn = false;
 
-        <!-- Kartu Scanner -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">📷 Scanner Kamera</div>
-                <button id="btnToggleCam" class="btn-cam" onclick="toggleCamera()">Buka Kamera</button>
-            </div>
-            <div id="reader"></div>
-            <p style="font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 8px;">
-                Arahkan kamera ke barcode atau ketik kode di bawah
-            </p>
-        </div>
+        // Data awal contoh (tersimpan di memori browser HP/PC)
+        let inventory = JSON.parse(localStorage.getItem('sparepart_db')) || {
+            "BRG001": { nama: "Bearing 6205 ZZ", stok: 15, selisih: 0 },
+            "BRG002": { nama: "V-Belt A-42", stok: 8, selisih: 0 }
+        };
 
-        <!-- Kartu Form Input -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">📝 Input Transaksi</div>
-            </div>
+        function renderTabel() {
+            const tbody = document.getElementById('tabelStok');
+            tbody.innerHTML = '';
+            for (let kode in inventory) {
+                let item = inventory[kode];
+                let selisihText = item.selisih === 0 ? '-' : (item.selisih > 0 ? `+${item.selisih}` : item.selisih);
+                let selisihClass = item.selisih !== 0 ? 'text-danger fw-bold' : 'text-muted';
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="font-monospace small fw-bold text-primary">${kode}</td>
+                        <td>${item.nama}</td>
+                        <td class="text-center fw-bold">${item.stok}</td>
+                        <td class="text-center ${selisihClass}">${selisihText}</td>
+                    </tr>
+                `;
+            }
+            localStorage.setItem('sparepart_db', JSON.stringify(inventory));
+        }
 
-            <!-- Pilihan Mode Cepat -->
-            <div class="mode-group">
-                <div id="btn-IN" class="mode-btn active-IN" onclick="setMode('IN')">🟢 MASUK (IN)</div>
-                <div id="btn-OUT" class="mode-btn" onclick="setMode('OUT')">🔴 KELUAR (OUT)</div>
+        function cekBarang() {
+            const kode = document.getElementById('barcodeInput').value.trim();
+            if (inventory[kode]) {
+                document.getElementById('namaInput').value = inventory[kode].nama;
+            }
+        }
+
+        function simpanTransaksi() {
+            const kode = document.getElementById('barcodeInput').value.trim();
+            const nama = document.getElementById('namaInput').value.trim();
+            const proses = document.getElementById('jenisProses').value;
+            const qty = parseInt(document.getElementById('qtyInput').value);
+
+            if (!kode || !nama || isNaN(qty)) {
+                alert("Mohon lengkapi Kode Barcode, Nama Sparepart, dan Jumlah!");
+                return;
+            }
+
+            if (!inventory[kode]) {
+                inventory[kode] = { nama: nama, stok: 0, selisih: 0 };
+            } else {
+                inventory[kode].nama = nama;
+            }
+
+            if (proses === 'IN') {
+                inventory[kode].stok += qty;
+            } else if (proses === 'OUT') {
+                if (inventory[kode].stok < qty) {
+                    alert("Peringatan: Stok tidak mencukupi untuk pengeluaran ini!");
+                    return;
+                }
+                inventory[kode].stok -= qty;
+            } else if (proses === 'STOCKTAKE') {
+                inventory[kode].selisih = qty - inventory[kode].stok;
+                inventory[kode].stok = qty;
+            }
+
+            alert(`Berhasil mencatat ${proses} untuk ${nama}`);
+            document.getElementById('barcodeInput').value = '';
+            document.getElementById('namaInput').value = '';
+            document.getElementById('qtyInput').value = 1;
+            renderTabel();
+        }
+
+        async function toggleCamera() {
+            const btn = document.getElementById('btnToggleCam');
+            const statusText = document.getElementById('camStatus');
+
+            // Cek apakah library scanner berhasil dimuat
+            if (typeof Html5Qrcode === "undefined") {
+                alert("Library kamera gagal dimuat. Periksa koneksi internet Anda lalu refresh halaman.");
+                return;
+            }
+
+            if (!isCameraOn) {
+                try {
+                    statusText.innerText = "Meminta izin akses kamera...";
+                    html5QrCode = new Html5Qrcode("reader");
+                    
+                    await html5QrCode.start(
+                        { facingMode: "environment" },
+                        { fps: 10, qrbox: { width: 250, height: 150 } },
+                        (decodedText) => {
+                            document.getElementById('barcodeInput').value = decodedText;
+                            cekBarang();
+                            statusText.innerHTML = `<span class="text-success fw-bold">Terbaca: ${decodedText}</span>`;
+                            // Bunyi beep saat scan sukses
+                            try {
+                                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                                const osc = ctx.createOscillator();
+                                osc.connect(ctx.destination);
+                                osc.frequency.value = 800;
+                                osc.start();
+                                setTimeout(() => osc.stop(), 100);
+                            } catch (e) {}
+                        }
+                    );
+
+                    isCameraOn = true;
+                    btn.innerText = "Tutup Kamera";
+                    btn.classList.replace("btn-primary", "btn-danger");
+                    statusText.innerText = "Kamera aktif. Arahkan ke barcode...";
+
+                } catch (err) {
+                    statusText.innerHTML = `<span class="text-danger">Gagal: ${err}</span>`;
