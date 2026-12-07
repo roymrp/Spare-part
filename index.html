@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stok Sparepart Universal</title>
-<script src="https://jsdelivr.net" onerror="var s=document.createElement('script');s.src='https://unpkg.com;"></script>
+<script src="zxing.min.js"></script>
 <style>
   *{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0}
   body{background:#f1f5f9;color:#1e293b;padding-bottom:30px}
@@ -28,7 +28,7 @@
 </head>
 <body>
 
-<div class="nav"><span>📦 Stok Sparepart</span><span id="badge" style="font-size:12px">Universal</span></div>
+<div class="nav"><span>📦 Stok Sparepart</span><span id="badge" style="font-size:12px">Memuat...</span></div>
 
 <div class="box">
   <div class="card">
@@ -64,8 +64,15 @@
 </div>
 
 <script>
+const badge = document.getElementById('badge');
+if (typeof ZXing !== 'undefined') {
+  badge.innerText = 'Scanner Siap ✅';
+} else {
+  badge.innerText = 'File zxing.min.js belum diupload';
+}
+
 let db = JSON.parse(localStorage.getItem('sp_mini')) || {"BRG001":{nama:"Bearing 6205",stok:10,sel:0}};
-let reader = null, timer = null, camOn = false, last = "";
+let reader = null, camOn = false, last = "";
 
 function render(){
   const tb = document.getElementById('tb'); tb.innerHTML = '';
@@ -100,18 +107,16 @@ document.getElementById('btnSave').onclick = () => {
 };
 
 document.getElementById('btnCam').onclick = async function(){
-  const box = document.getElementById('vidBox'), info = document.getElementById('info'), vid = document.getElementById('vid');
+  const box = document.getElementById('vidBox'), info = document.getElementById('info');
   if(!camOn){
+    if(typeof ZXing === 'undefined'){
+      info.innerHTML = `<span style="color:#dc2626">Pastikan file <b>zxing.min.js</b> sudah di-upload ke GitHub Anda lalu refresh halaman.</span>`;
+      return;
+    }
     try{
       box.style.display = 'block'; camOn = true; this.innerText = 'Tutup'; this.classList.add('btn-red');
-      if(typeof ZXing !== 'undefined'){
-        reader = new ZXing.BrowserMultiFormatReader();
-        await reader.decodeFromConstraints({video:{facingMode:'environment'}}, 'vid', res => { if(res) onScan(res.getText()); });
-      } else if('BarcodeDetector' in window){
-        vid.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-        const det = new BarcodeDetector();
-        timer = setInterval(async()=>{ const r = await det.detect(vid); if(r.length) onScan(r[0].rawValue); }, 400);
-      } else throw new Error("Gagal memuat library ZXing. Cek koneksi internet lalu refresh.");
+      reader = new ZXing.BrowserMultiFormatReader();
+      await reader.decodeFromConstraints({video:{facingMode:'environment'}}, 'vid', res => { if(res) onScan(res.getText()); });
       info.innerText = "Arahkan garis merah ke barcode...";
     }catch(e){ info.innerHTML = `<span style="color:#dc2626">${e.message}</span>`; stopCam(); }
   } else stopCam();
@@ -119,11 +124,9 @@ document.getElementById('btnCam').onclick = async function(){
 
 function stopCam(){
   if(reader){ reader.reset(); reader = null; }
-  if(timer){ clearInterval(timer); timer = null; }
-  const vid = document.getElementById('vid');
-  if(vid.srcObject){ vid.srcObject.getTracks().forEach(t=>t.stop()); vid.srcObject = null; }
   document.getElementById('vidBox').style.display = 'none';
   camOn = false; const b = document.getElementById('btnCam'); b.innerText = 'Buka Kamera'; b.classList.remove('btn-red');
+  document.getElementById('info').innerText = "Kamera dimatikan.";
 }
 
 document.getElementById('btnCsv').onclick = () => {
