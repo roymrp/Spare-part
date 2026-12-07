@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sparepart Inventory & Stocktake</title>
-    <!-- CDN Alternatif dari Cloudflare (lebih jarang diblokir firewall) -->
-    <script src="https://cloudflare.com"></script>
     <style>
         :root {
             --primary: #1d4ed8;
@@ -21,7 +19,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background-color: var(--bg); color: var(--text); padding-bottom: 40px; }
         
-        /* Header */
         .navbar {
             background: linear-gradient(135deg, #1e3a8a, #2563eb);
             color: white;
@@ -37,42 +34,37 @@
         .navbar h1 { font-size: 1.1rem; font-weight: 700; }
         .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
 
-        /* Container & Cards */
         .container { max-width: 500px; margin: 16px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
         .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
         .card-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
 
-        /* Buttons */
-        .btn { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+        .btn { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-success { background: var(--success); color: white; padding: 6px 12px; font-size: 0.78rem; border-radius: 20px; }
-        .btn-sm { padding: 7px 14px; border-radius: 20px; font-size: 0.8rem; }
+        .btn-sm { padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; }
         .btn-full { width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 8px; }
 
-        /* Scanner Box */
-        #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #0f172a; min-height: 40px; }
-        video { width: 100% !important; border-radius: 12px; }
-        .status-text { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 10px; }
+        .video-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: #0f172a; display: none; }
+        video { width: 100%; display: block; max-height: 280px; object-fit: cover; }
+        .scan-line {
+            position: absolute; top: 50%; left: 10%; right: 10%; height: 2px;
+            background: #ef4444; box-shadow: 0 0 8px #ef4444;
+        }
+        .status-text { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.4; }
 
-        /* Form */
         .form-group { margin-bottom: 12px; }
         label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
         input, select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1.5px solid var(--border);
-            border-radius: 10px;
-            font-size: 0.9rem;
-            background: #f8fafc;
-            color: var(--text);
+            width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+            border-radius: 10px; font-size: 0.9rem; background: #f8fafc; color: var(--text);
         }
         input:focus, select:focus { outline: none; border-color: var(--primary); background: white; }
         .row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
 
-        /* Table */
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
         th { background: #f8fafc; color: var(--muted); text-align: left; padding: 10px 8px; font-size: 0.75rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
@@ -86,7 +78,7 @@
 
     <div class="navbar">
         <h1>📦 Sparepart Inventory</h1>
-        <span class="badge">Barcode System</span>
+        <span class="badge">Offline-Ready</span>
     </div>
 
     <div class="container">
@@ -95,12 +87,25 @@
         <div class="card">
             <div class="card-header">
                 <span class="card-title">📷 Scanner Barcode</span>
-                <button id="btnToggleCam" type="button" onclick="toggleCamera()" class="btn btn-primary btn-sm">
-                    Buka Kamera
-                </button>
+                <div style="display:flex; gap:6px;">
+                    <button id="btnToggleCam" type="button" onclick="toggleCamera()" class="btn btn-primary btn-sm">
+                        Buka Kamera
+                    </button>
+                    <label for="fileScan" class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+                        📸 Foto Barcode
+                    </label>
+                    <input type="file" id="fileScan" accept="image/*" capture="environment" style="display:none;" onchange="scanDariFoto(event)">
+                </div>
             </div>
-            <div id="reader"></div>
-            <div id="camStatus" class="status-text">Tekan "Buka Kamera" untuk mulai scan.</div>
+
+            <div id="videoContainer" class="video-box">
+                <video id="videoPreview" playsinline autoplay muted></video>
+                <div class="scan-line"></div>
+            </div>
+
+            <div id="camStatus" class="status-text">
+                Klik <b>Buka Kamera</b> untuk scan langsung, atau <b>Foto Barcode</b> untuk memotret barcode.
+            </div>
         </div>
 
         <!-- Form Transaksi -->
@@ -164,7 +169,8 @@
     </div>
 
     <script>
-        let html5QrCode = null;
+        let videoStream = null;
+        let scanInterval = null;
         let isCameraOn = false;
 
         let inventory = JSON.parse(localStorage.getItem('sparepart_db')) || {
@@ -211,22 +217,3 @@
             }
 
             if (!inventory[kode]) {
-                inventory[kode] = { nama: nama, stok: 0, selisih: 0 };
-            } else {
-                inventory[kode].nama = nama;
-            }
-
-            if (proses === 'IN') {
-                inventory[kode].stok += qty;
-            } else if (proses === 'OUT') {
-                if (inventory[kode].stok < qty) {
-                    alert("Peringatan: Stok tidak mencukupi!");
-                    return;
-                }
-                inventory[kode].stok -= qty;
-            } else if (proses === 'STOCKTAKE') {
-                inventory[kode].selisih = qty - inventory[kode].stok;
-                inventory[kode].stok = qty;
-            }
-
-            alert(`Berhasil mencatat ${proses} untuk ${nama}`);
